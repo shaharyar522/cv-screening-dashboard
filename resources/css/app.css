@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../views/**/*.blade.php';
+@source '../../app/Livewire/**/*.php';
+
+@theme {
+    --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --color-navy: #0f233c;
+    --color-navy-light: #1b3556;
+    --color-brand: #1d5fc4;
+    --color-brand-dark: #174c9e;
+    --color-brand-soft: #e8f0fc;
+}
+
+@layer base {
+    [x-cloak] { display: none !important; }
+    body { @apply bg-slate-100 text-slate-800 antialiased; }
+    :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+    .on-dark :focus-visible { outline-color: #fff; }
+    button:not(:disabled), select, summary { cursor: pointer; }
+    h1 { @apply text-2xl font-semibold text-slate-900; }
+    h2 { @apply text-lg font-semibold text-slate-900; }
+}
+
+@layer components {
+    progress { @apply appearance-none overflow-hidden rounded-full border-0 bg-slate-200; }
+    progress::-webkit-progress-bar { @apply bg-slate-200; }
+    progress::-webkit-progress-value { @apply bg-brand; }
+    progress::-moz-progress-bar { @apply bg-brand; }
+    .card { @apply rounded-xl border border-slate-200 bg-white p-5; }
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50; }
+    .btn-primary { @apply border-brand bg-brand text-white hover:bg-brand-dark; }
+    .btn-danger { @apply border-red-300 text-red-700 hover:bg-red-50; }
+    .btn-sm { @apply px-2.5 py-1.5 text-xs; }
+    .field { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500; }
+    .field-label { @apply mb-1 block text-sm font-medium text-slate-700; }
+    .error { @apply mt-1 text-sm text-red-700; }
+    .hint { @apply text-sm text-slate-600; }
+    .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium; }
+    .chip-yes { @apply bg-emerald-100 text-emerald-900; }
+    .chip-no { @apply bg-slate-200 text-slate-700; }
+    .chip-ask { @apply bg-amber-100 text-amber-900; }
+    .chip-brand { @apply bg-brand-soft text-brand-dark; }
+    .link { @apply font-medium text-brand underline-offset-2 hover:underline; }
+    .table th { @apply px-3 py-2.5 text-left text-xs font-semibold text-slate-600; }
+    .table td { @apply border-t border-slate-100 px-3 py-3 align-top text-sm; }
+    .tab { @apply border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900; }
+    .tab-on { @apply border-brand text-brand; }
+}
+
+/* On phones a table with class "stack" becomes one block per row, with each label beside its value. */
+@media (width < 40rem) {
+    .stack, .stack tbody, .stack tr, .stack td { display: block; }
+    .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .stack tr { padding: 0.75rem 1rem; border-top: 1px solid var(--color-slate-200); }
+    .stack td { padding: 0.2rem 0; border: 0; text-align: left; }
+    .stack td:empty { display: none; }
+    .stack td[data-label] { display: flex; justify-content: space-between; gap: 1rem; text-align: right; }
+    .stack td[data-label]::before { content: attr(data-label); flex: none; color: var(--color-slate-600); }
+}
