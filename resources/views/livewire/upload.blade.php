@@ -10,9 +10,9 @@
             ['zip', 'folder', 'Upload ZIP', "One or more ZIP files, with or without folders inside. Up to {$limits['max_zip_mb']} MB each.", '.zip,.pdf,.doc,.docx,.jpg,.jpeg,.png', 'Choose ZIP'],
             ['files', 'file', 'Upload separate files', "One CV or many together: PDF, DOC, DOCX, JPG or PNG. Up to {$limits['max_cv_mb']} MB each, {$limits['max_files']} at a time.", '.pdf,.doc,.docx,.jpg,.jpeg,.png,.zip', 'Choose CVs'],
         ] as [$id, $icon, $title, $text, $accept, $button])
-            <section class="card border-2! border-dashed! text-center" :class="over === '{{ $id }}' && 'border-brand! bg-brand-soft!'" @dragover.prevent="over = '{{ $id }}'" @dragleave="over = null" @drop.prevent="over = null; add($event.dataTransfer.files)">
-                <x-icon :name="$icon" class="mx-auto size-9 text-brand" />
-                <h2 class="mt-2">{{ $title }}</h2>
+            <section class="card border-2! border-dashed! border-slate-300! py-9! text-center transition-colors" :class="over === '{{ $id }}' && 'border-brand! bg-brand-soft!'" @dragover.prevent="over = '{{ $id }}'" @dragleave="over = null" @drop.prevent="over = null; add($event.dataTransfer.files)">
+                <span class="tone tone-info mx-auto size-14"><x-icon :name="$icon" class="size-7" /></span>
+                <h2 class="mt-4">{{ $title }}</h2>
                 <p class="hint mx-auto mt-1 max-w-sm">{{ $text }}</p>
                 <input type="file" multiple accept="{{ $accept }}" class="hidden" x-ref="{{ $id }}" @change="add($event.target.files); $event.target.value = ''" aria-label="{{ $title }}">
                 <button type="button" class="btn btn-primary mt-4" @click="$refs.{{ $id }}.click()">{{ $button }}</button>
@@ -97,7 +97,7 @@
 
     @if ($zips->isNotEmpty() || $files->isNotEmpty())
         <div class="flex flex-wrap items-center gap-3">
-            <button type="button" class="btn btn-primary px-6! py-3! text-base!" wire:click="start" wire:loading.attr="disabled" :disabled="busy">Start import</button>
+            <button type="button" class="btn btn-primary px-6! py-3! text-base!" wire:click="start" :disabled="busy"><x-icon name="check" class="size-5" />Start import</button>
             <span class="hint" x-show="busy">Waiting for uploads to finish.</span>
             <span class="hint" x-show="!busy">You can still add more files first.</span>
         </div>

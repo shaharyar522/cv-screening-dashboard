@@ -144,7 +144,7 @@ class CandidateProfile extends Component
         if ($cv = $candidate->latestCv()->whereIn('status', ['ready', 'needs_review', 'failed'])->first()) {
             $imports->retry($cv, freshText: true);
             ActivityLog::record('Read CV again', $candidate);
-            $this->dispatch('toast', text: 'The CV is being read again. Your own corrections are kept.');
+            $this->dispatch('toast', text: 'The CV is being read again. Your own corrections are kept.', type: 'info');
         }
     }
 

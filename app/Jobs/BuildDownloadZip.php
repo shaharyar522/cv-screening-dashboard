@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\DownloadExport;
 use App\Notifications\DownloadReady;
+use App\Notifications\Notice;
 use App\Services\BulkDownloadService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -33,6 +34,8 @@ class BuildDownloadZip implements ShouldQueue
 
     public function failed(?Throwable $e): void
     {
-        DownloadExport::whereKey($this->exportId)->update(['status' => 'failed']);
+        $export = DownloadExport::with('user')->find($this->exportId);
+        $export?->update(['status' => 'failed']);
+        $export?->user?->notify(new Notice('error', 'ZIP failed', 'Your ZIP'.($export->name ? " for {$export->name}" : '').' could not be made. Please try again.'));
     }
 }

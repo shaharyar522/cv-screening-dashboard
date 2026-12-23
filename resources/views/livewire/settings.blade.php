@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <h1>Settings</h1>
-    <div class="flex flex-wrap border-b border-slate-300" role="tablist">
+    <div class="tabs px-0!" role="tablist">
         @foreach (\App\Livewire\Settings::TABS as $key => $label)<button type="button" role="tab" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" @class(['tab', 'tab-on' => $tab === $key]) wire:click="show('{{ $key }}')">{{ $label }}</button>@endforeach
     </div>
 
@@ -14,10 +14,10 @@
                 <div><label class="field-label" for="u-role">Role</label><select id="u-role" class="field" wire:model="user.role"><option>Admin</option><option>HR</option><option>Manager</option><option>Viewer</option></select>@error('user.role')<p class="error">{{ $message }}</p>@enderror</div>
             </div>
             <p class="hint">HR can upload, edit, shortlist and download. A Manager can search, shortlist and download. A Viewer can only search and look.</p>
-            <div class="flex gap-2"><button class="btn btn-primary">{{ $user['id'] ? 'Save user' : 'Create user' }}</button>@if ($user['id'])<button type="button" class="btn" wire:click="newUser">Cancel</button>@endif</div>
+            <div class="flex gap-2"><button class="btn btn-primary"><x-icon :name="$user['id'] ? 'check' : 'plus'" class="size-4" />{{ $user['id'] ? 'Save user' : 'Create user' }}</button>@if ($user['id'])<button type="button" class="btn" wire:click="newUser">Cancel</button>@endif</div>
         </form>
-        <section class="card overflow-x-auto p-0!"><table class="table stack w-full sm:min-w-xl"><thead class="bg-slate-50"><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
-            @foreach ($users as $u)<tr wire:key="u{{ $u->id }}"><td class="font-medium">{{ $u->name }}</td><td data-label="Email" class="break-all">{{ $u->email }}</td><td data-label="Role">{{ $u->roles->pluck('name')->join(', ') }}</td><td data-label="Status">{{ $u->is_active ? 'Active' : 'Switched off' }}</td><td class="text-right whitespace-nowrap"><button type="button" class="btn btn-sm" wire:click="editUser({{ $u->id }})">Edit</button> <button type="button" class="btn btn-sm" wire:click="toggleUser({{ $u->id }})">{{ $u->is_active ? 'Switch off' : 'Switch on' }}</button></td></tr>@endforeach
+        <section class="card overflow-x-auto p-0! sm:p-0!"><table class="table stack w-full sm:min-w-xl"><thead class="bg-slate-50"><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
+            @foreach ($users as $u)<tr wire:key="u{{ $u->id }}"><td class="font-medium">{{ $u->name }}</td><td data-label="Email" class="break-all">{{ $u->email }}</td><td data-label="Role">{{ $u->roles->pluck('name')->join(', ') }}</td><td data-label="Status"><span @class(['chip', 'chip-yes' => $u->is_active, 'chip-no' => ! $u->is_active])>{{ $u->is_active ? 'Active' : 'Switched off' }}</span></td><td class="text-right whitespace-nowrap"><button type="button" class="btn btn-sm" wire:click="editUser({{ $u->id }})">Edit</button> <button type="button" class="btn btn-sm" wire:click="toggleUser({{ $u->id }})">{{ $u->is_active ? 'Switch off' : 'Switch on' }}</button></td></tr>@endforeach
         </tbody></table></section>
     @elseif ($tab === 'functions')
         <section class="card space-y-3">
@@ -38,7 +38,7 @@
     @elseif ($tab === 'categories')
         <section class="card space-y-3">
             <form class="flex flex-wrap items-end gap-2" wire:submit="addCategory"><div><label class="field-label" for="cname">New category</label><input id="cname" class="field" wire:model="categoryName">@error('categoryName')<p class="error">{{ $message }}</p>@enderror</div><button class="btn">Add</button></form>
-            <ul class="divide-y divide-slate-100">@foreach ($categories as $c)<li class="flex flex-wrap items-center gap-3 py-2 text-sm" wire:key="cat{{ $c->id }}"><input class="field max-w-xs" value="{{ $c->name }}" wire:change="renameCategory({{ $c->id }}, $event.target.value)" aria-label="Name of {{ $c->name }}"><span class="flex-1 text-slate-600">{{ $c->candidates_count }} candidates</span><button type="button" class="btn btn-sm btn-danger" wire:click="deleteCategory({{ $c->id }})" wire:confirm="Delete this category? The candidates are kept, without a category.">Delete</button></li>@endforeach</ul>
+            <ul class="divide-y divide-slate-100">@foreach ($categories as $c)<li class="flex flex-wrap items-center gap-3 py-2 text-sm" wire:key="cat{{ $c->id }}"><input class="field max-w-xs" value="{{ $c->name }}" wire:change="renameCategory({{ $c->id }}, $event.target.value)" aria-label="Name of {{ $c->name }}"><span class="flex-1 text-slate-600">{{ $c->candidates_count }} candidates</span><button type="button" class="btn btn-sm btn-danger" wire:click="deleteCategory({{ $c->id }})" wire:ask="Delete this category? The candidates are kept, without a category.">Delete</button></li>@endforeach</ul>
         </section>
     @elseif ($tab === 'weights')
         <form class="card max-w-xl space-y-3" wire:submit="saveWeights">
@@ -52,7 +52,7 @@
         <section class="card max-w-3xl space-y-3">
             <h2>AI reading</h2>
             <p>Status: <strong>{{ $aiReason === null ? 'On' : "Basic mode. $aiReason" }}</strong></p>
-            <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><strong>Privacy notice.</strong> When AI is on, the text of each CV and of each search is sent to Anthropic, the AI provider, to be read. Lines labelled with date of birth, gender, religion, marital status or nationality are removed first. CV files themselves are not sent. Make sure your privacy notice to applicants covers this.</div>
+            <div class="notice"><strong>Privacy notice.</strong> When AI is on, the text of each CV and of each search is sent to Anthropic, the AI provider, to be read. Lines labelled with date of birth, gender, religion, marital status or nationality are removed first. CV files themselves are not sent. Make sure your privacy notice to applicants covers this.</div>
             <livewire:ai-key-form />
             <form wire:submit="saveAi" class="space-y-3 border-t border-slate-200 pt-4">
                 <label class="flex items-center gap-2"><input type="checkbox" class="size-4" wire:model="aiEnabled"> Use AI to read CVs and understand searches</label>
@@ -60,9 +60,9 @@
                     <select id="ai-model" class="field" wire:model="aiModel"><option value="">Default ({{ config('cv.ai.model_extraction') }})</option>@foreach (config('cv.ai.models') as $id => $label)<option value="{{ $id }}">{{ $label }}</option>@endforeach</select>@error('aiModel')<p class="error">{{ $message }}</p>@enderror</div>
                 <button class="btn btn-primary">Save</button>
             </form>
-            @if ($aiReason === null && $basicCount)<button type="button" class="btn" wire:click="reanalyseBasic" wire:confirm="Read {{ $basicCount }} CVs again with AI? This uses tokens for each CV.">Read {{ $basicCount }} Basic mode CVs again with AI</button>@endif
+            @if ($aiReason === null && $basicCount)<button type="button" class="btn" wire:click="reanalyseBasic" wire:ask="Read {{ $basicCount }} CVs again with AI? This uses tokens for each CV.">Read {{ $basicCount }} Basic mode CVs again with AI</button>@endif
         </section>
-        <section class="card max-w-3xl overflow-x-auto p-0!"><h2 class="px-4 pt-4">Monthly use</h2><table class="table stack mt-2 w-full"><thead class="bg-slate-50"><tr><th scope="col">Month</th><th scope="col">Model</th><th scope="col">Requests</th><th scope="col">Tokens in</th><th scope="col">Tokens out</th></tr></thead><tbody>
+        <section class="card max-w-3xl overflow-x-auto p-0! sm:p-0!"><h2 class="px-4 pt-4">Monthly use</h2><table class="table stack mt-2 w-full"><thead class="bg-slate-50"><tr><th scope="col">Month</th><th scope="col">Model</th><th scope="col">Requests</th><th scope="col">Tokens in</th><th scope="col">Tokens out</th></tr></thead><tbody>
             @forelse ($usage as $u)<tr><td class="font-medium">{{ $u->month }}</td><td data-label="Model">{{ $u->model }}</td><td data-label="Requests">{{ number_format($u->calls) }}</td><td data-label="Tokens in">{{ number_format($u->input) }}</td><td data-label="Tokens out">{{ number_format($u->output) }}</td></tr>@empty<tr><td colspan="5" class="text-slate-600">AI has not been used yet.</td></tr>@endforelse
         </tbody></table></section>
     @elseif ($tab === 'limits')
@@ -73,15 +73,15 @@
             <button class="btn btn-primary">Save limits</button>
         </form>
     @elseif ($tab === 'retention')
-        <form class="card max-w-xl space-y-3" wire:submit="saveRetention" wire:confirm="Save this rule? If it is more than 0, older candidates and their files are deleted for good every night.">
+        <form class="card max-w-xl space-y-3" wire:submit="saveRetention" wire:ask="Save this rule? If it is more than 0, older candidates and their files are deleted for good every night.">
             <label class="field-label" for="ret">Delete candidates automatically after this many months</label>
             <input id="ret" type="number" min="0" max="120" class="field w-28!" wire:model="retention">@error('retention')<p class="error">{{ $message }}</p>@enderror
             <p class="hint">0 means never. Deletion runs at night and removes the CV files, details and notes. It cannot be undone.</p>
             <button class="btn btn-primary">Save</button>
         </form>
     @elseif ($logs)
-        <section class="card overflow-x-auto p-0!"><table class="table stack w-full sm:min-w-xl"><thead class="bg-slate-50"><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Record</th><th scope="col">Details</th></tr></thead><tbody>
-            @foreach ($logs as $l)<tr wire:key="l{{ $l->id }}"><td class="whitespace-nowrap">{{ $l->created_at->format('j M Y, g:i a') }}</td><td data-label="Who">{{ $l->user?->name ?? 'System' }}</td><td data-label="Action">{{ $l->action }}</td><td data-label="Record">{{ $l->subject_type ? "$l->subject_type $l->subject_id" : '' }}</td><td data-label="Details">{{ $l->details }}</td></tr>@endforeach
-        </tbody></table><div class="p-4">{{ $logs->links() }}</div></section>
+        <section class="card overflow-x-auto p-0! sm:p-0!"><table class="table stack w-full sm:min-w-xl"><thead class="bg-slate-50"><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Record</th><th scope="col">Details</th></tr></thead><tbody>
+            @foreach ($logs as $l)<tr wire:key="l{{ $l->id }}"><td class="whitespace-nowrap">{{ $l->created_at->format('j M Y, g:i a') }}</td><td data-label="Who">{{ $l->user?->name ?? 'System' }}</td><td data-label="Action" @class(['font-medium', 'text-red-700' => $l->action === 'Failed sign-in'])>{{ $l->action }}</td><td data-label="Record">{{ $l->subject_type ? "$l->subject_type $l->subject_id" : '' }}</td><td data-label="Details">{{ $l->details }}</td></tr>@endforeach
+        </tbody></table>@if ($logs->hasPages())<div class="border-t border-slate-200 p-4">{{ $logs->links() }}</div>@endif</section>
     @endif
 </div>

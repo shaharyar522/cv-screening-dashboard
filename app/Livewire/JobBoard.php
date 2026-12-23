@@ -47,9 +47,9 @@ class JobBoard extends Component
         return JobOpening::findOrFail($this->jobId);
     }
 
-    private function toast(string $text): void
+    private function toast(string $text, string $type = 'success'): void
     {
-        $this->dispatch('toast', text: $text);
+        $this->dispatch('toast', text: $text, type: $type);
     }
 
     // The job itself
@@ -97,13 +97,13 @@ class JobBoard extends Component
         $this->authorize('shortlist');
         $job = $this->job();
         if (Criteria::isEmpty($job->criteria ?? Criteria::EMPTY)) {
-            $this->toast('Press Edit and write who you need first.');
+            $this->toast('Press Edit and write who you need first.', 'warning');
 
             return;
         }
         $full = $shortlister->matches($job)['full'];
         $new = $full ? $shortlister->add($job, $full) : 0;
-        $this->toast($new ? "$new added to the list." : ($full ? 'Everyone who fully matches is already on the list.' : 'Nobody fully matches yet. Press Search and choose to see partial matches.'));
+        $this->toast($new ? "$new added to the list." : ($full ? 'Everyone who fully matches is already on the list.' : 'Nobody fully matches yet. Press Search and choose to see partial matches.'), $new ? 'success' : 'info');
     }
 
     // The people on the list
@@ -187,7 +187,7 @@ class JobBoard extends Component
         if ($export?->status === 'ready') {
             return $this->redirectRoute('export', $export);
         }
-        $this->toast($export ? 'Your ZIP is being prepared. It will appear under Your ZIP files.' : 'There are no CVs to download here.');
+        $this->toast($export ? 'Your ZIP is being prepared. It will appear under Your ZIP files.' : 'There are no CVs to download here.', $export ? 'info' : 'warning');
 
         return null;
     }

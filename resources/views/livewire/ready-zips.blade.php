@@ -16,7 +16,7 @@
                         @if ($export->status === 'ready')<a class="btn btn-sm" href="{{ route('export', $export) }}"><x-icon name="download" class="size-4" />Download</a>
                         @elseif ($export->status === 'failed')<span class="chip chip-ask">Could not be made. Try again.</span>
                         @else<span class="chip chip-brand">Preparing</span>@endif
-                        <button type="button" class="btn btn-sm" wire:click="delete('{{ $export->id }}')" aria-label="Delete ZIP {{ $export->name }}"><x-icon name="x" class="size-4" /></button>
+                        <button type="button" class="btn btn-icon" title="Delete ZIP" wire:click="delete('{{ $export->id }}')" aria-label="Delete ZIP {{ $export->name }}"><x-icon name="x" class="size-4" /></button>
                     </li>
                 @endforeach
             </ul>

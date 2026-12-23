@@ -24,11 +24,12 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        ActivityLog::record($request->boolean('idle') ? 'Signed out after no activity' : 'Signed out');
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('login')->with($request->boolean('idle') ? ['status' => 'You were signed out because nothing happened for a while.'] : []);
     }
 
     public function sendResetLink(Request $request): RedirectResponse
@@ -54,7 +55,7 @@ class AuthController extends Controller
 
     public function changePassword(Request $request): RedirectResponse
     {
-        $request->validate(['current_password' => 'required|current_password', 'password' => ['required', 'confirmed', PasswordRule::defaults()]]);
+        $request->validate(['current_password' => 'required|current_password', 'password' => ['required', 'confirmed', 'different:current_password', PasswordRule::defaults()]], ['password.different' => 'Choose a password that is different from the current one.']);
         $request->user()->update(['password' => $request->password]);
         Auth::logoutOtherDevices($request->password);
         ActivityLog::record('Changed own password');

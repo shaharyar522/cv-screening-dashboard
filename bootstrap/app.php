@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustHosts(); // only APP_URL's address, so a password reset link cannot point elsewhere
         $middleware->authenticateSessions();
         $middleware->web(append: [EnsureUserIsActive::class, SecurityHeaders::class]);
     })

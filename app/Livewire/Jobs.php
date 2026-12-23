@@ -47,7 +47,7 @@ class Jobs extends Component
         $this->selected = [];
         $this->dispatch('zip-requested');
         $n = $made->count();
-        $this->dispatch('toast', text: $n ? "$n ".($n === 1 ? 'ZIP is' : 'ZIPs are').' below, under Your ZIP files.' : 'These lists have no CVs yet.');
+        $this->dispatch('toast', text: $n ? "$n ".($n === 1 ? 'ZIP is' : 'ZIPs are').' below, under Your ZIP files.' : 'These lists have no CVs yet.', type: $n ? 'success' : 'warning');
     }
 
     public function render()

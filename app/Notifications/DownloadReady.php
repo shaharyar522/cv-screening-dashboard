@@ -16,6 +16,6 @@ class DownloadReady extends Notification
 
     public function toArray(object $notifiable): array
     {
-        return ['message' => "Your ZIP of {$this->export->file_count} CVs".($this->export->name ? " for {$this->export->name}" : '').' is ready.', 'export_id' => $this->export->id];
+        return ['type' => 'success', 'title' => 'Your ZIP is ready', 'message' => "Your ZIP of {$this->export->file_count} CVs".($this->export->name ? " for {$this->export->name}" : '').' is ready.', 'export_id' => $this->export->id];
     }
 }

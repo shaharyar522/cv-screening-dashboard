@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Sign out a person who does nothing for this long. 0 turns it off. "Keep me signed in" also skips it.
+    'idle_minutes' => (int) env('IDLE_MINUTES', 30),
+
     'admin' => [
         'name' => env('ADMIN_NAME', 'Administrator'),
         'email' => env('ADMIN_EMAIL', 'admin@example.com'),

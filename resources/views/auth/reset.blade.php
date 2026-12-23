@@ -6,6 +6,6 @@
         <x-input label="New password" name="password" type="password" required autocomplete="new-password" />
         <x-input label="New password again" name="password_confirmation" type="password" required autocomplete="new-password" />
         <p class="hint">At least 10 characters, with letters and numbers.</p>
-        <button class="btn btn-primary w-full">Change password</button>
+        <button class="btn btn-primary min-h-11! w-full">Change password</button>
     </form>
 </x-guest-page>

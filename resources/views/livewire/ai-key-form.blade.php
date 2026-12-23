@@ -7,7 +7,7 @@
         <div class="flex flex-wrap items-center gap-3">
             <span class="chip chip-yes">{{ $saved ? 'A key is saved' : 'The key comes from the .env file' }}</span>
             <button type="button" class="btn btn-sm" wire:click="test" wire:loading.attr="disabled"><span wire:loading.remove wire:target="test">Test AI</span><span wire:loading wire:target="test">Testing</span></button>
-            @if ($saved)<button type="button" class="btn btn-sm btn-danger" wire:click="remove" wire:confirm="Remove the saved AI key?">Remove key</button>@endif
+            @if ($saved)<button type="button" class="btn btn-sm btn-danger" wire:click="remove" wire:ask="Remove the saved AI key?">Remove key</button>@endif
         </div>
     @endif
 

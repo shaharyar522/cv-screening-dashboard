@@ -1,0 +1,1 @@
+<x-error-page title="This page was not found" icon="search">{{ $exception->getMessage() && ! str_contains($exception->getMessage(), 'No query results') && ! str_contains($exception->getMessage(), 'could not be found') ? $exception->getMessage() : 'It may have been deleted, or the address is wrong.' }}</x-error-page>

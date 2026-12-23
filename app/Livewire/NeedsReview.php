@@ -36,7 +36,7 @@ class NeedsReview extends Component
         $cv = CvFile::whereIn('status', ['failed', 'needs_review'])->findOrFail($id);
         $this->authorize('update', $cv);
         $imports->retry($cv, freshText: true);
-        $this->dispatch('toast', text: 'The CV is being read again.');
+        $this->dispatch('toast', text: 'The CV is being read again.', type: 'info');
     }
 
     /** For CVs the system cannot read: HR types the details while looking at the CV. */

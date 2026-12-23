@@ -213,7 +213,7 @@ class SearchPage extends Component
     {
         $this->authorize('download cvs');
         if (! $rows) {
-            $this->dispatch('toast', text: $empty);
+            $this->dispatch('toast', text: $empty, type: 'warning');
 
             return null;
         }
@@ -222,7 +222,7 @@ class SearchPage extends Component
         if ($export->status === 'ready') {
             return $this->redirectRoute('export', $export);
         }
-        $this->dispatch('toast', text: 'Your ZIP is being prepared. The bell at the top will show it when it is ready.');
+        $this->dispatch('toast', text: 'Your ZIP is being prepared. The bell at the top will show it when it is ready.', type: 'info');
 
         return null;
     }
@@ -255,14 +255,14 @@ class SearchPage extends Component
         $this->authorize('shortlist');
         $job = JobOpening::where('status', 'open')->find((int) $this->jobId);
         if (! $job) {
-            $this->dispatch('toast', text: 'Choose a job or shortlist first.');
+            $this->dispatch('toast', text: 'Choose a job or shortlist first.', type: 'warning');
 
             return;
         }
         $rows = $key === null ? $this->chosen() : array_filter([...$this->results['full'], ...$this->results['partial'], ...$this->results['check']], fn ($r) => $r['key'] === $key);
         $rows = array_values(array_filter($rows, fn ($r) => $r['candidate_id']));
         $rows && app(Shortlister::class)->add($job, $rows);
-        $this->dispatch('toast', text: $rows ? count($rows).' added to "'.$job->title.'".' : 'Select at least one candidate first.');
+        $this->dispatch('toast', text: $rows ? count($rows).' added to "'.$job->title.'".' : 'Select at least one candidate first.', type: $rows ? 'success' : 'warning');
     }
 
     public function save(): void

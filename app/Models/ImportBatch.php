@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\Notice;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -44,19 +45,41 @@ class ImportBatch extends Model
     public function refreshCounts(): void
     {
         DB::afterCommit(function () {
-            DB::transaction(fn () => $this->recount(), attempts: 5);
+            $finished = DB::transaction(fn () => $this->recount(), attempts: 5);
             if ($this->exists) {
                 $this->refresh();
+            }
+            if ($finished) {
+                $this->announce();
             }
         });
     }
 
-    private function recount(): void
+    /** Tells the person who uploaded, once for each import. A retry later does not announce it again. */
+    private function announce(): void
+    {
+        if (! $this->user || $this->user->notifications()->where('data->import_id', $this->id)->exists()) {
+            return;
+        }
+        $review = $this->cvFiles()->where('status', 'needs_review')->count();
+        $ready = $this->cvFiles()->where('status', 'ready')->count();
+        $parts = array_filter(["$ready ready to search", $review ? "$review to check" : null, $this->failed ? "$this->failed failed" : null, $this->duplicates ? "$this->duplicates already in the system" : null]);
+        [$type, $title] = match (true) {
+            $ready === 0 && $this->failed > 0 => ['error', 'Import failed'],
+            $review + $this->failed > 0 => ['warning', 'Import finished, please check'],
+            default => ['success', 'Import finished'],
+        };
+        $this->user->notify(new Notice($type, $title, implode(', ', $parts).'.', ['import_id' => $this->id]));
+    }
+
+    /** Returns true when this call is the one that finished the import. */
+    private function recount(): bool
     {
         $batch = static::query()->whereKey($this->getKey())->lockForUpdate()->first();
         if (! $batch) {
-            return;
+            return false;
         }
+        $before = $batch->status;
         $byStatus = $batch->cvFiles()->toBase()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
         $duplicates = count($batch->report['duplicates'] ?? []);
         $rejected = count($batch->report['rejected'] ?? []);
@@ -73,5 +96,7 @@ class ImportBatch extends Model
             $batch->status = $byStatus->sum() > $done ? 'processing' : 'finished';
         }
         $batch->save();
+
+        return $before === 'processing' && $batch->status === 'finished';
     }
 }

@@ -119,7 +119,7 @@ class Settings extends Component
     {
         $user = User::findOrFail($id);
         if ($user->is_active && $this->isLastAdmin($user)) {
-            $this->dispatch('toast', text: 'This is the only active Admin, so it cannot be switched off.');
+            $this->dispatch('toast', text: 'This is the only active Admin, so it cannot be switched off.', type: 'error');
 
             return;
         }
@@ -152,7 +152,7 @@ class Settings extends Component
     {
         $term = mb_strtolower(Str::squish((string) ($this->newTerms[$functionId] ?? '')));
         if (mb_strlen($term) < 2 || mb_strlen($term) > 100) {
-            $this->dispatch('toast', text: 'Enter a word or phrase of at least 2 letters.');
+            $this->dispatch('toast', text: 'Enter a word or phrase of at least 2 letters.', type: 'warning');
 
             return;
         }
@@ -170,7 +170,7 @@ class Settings extends Component
     public function applyDictionary(): void
     {
         ReapplyDictionary::dispatch();
-        $this->dispatch('toast', text: 'The dictionary is being applied to saved CVs. This runs in the background.');
+        $this->dispatch('toast', text: 'The dictionary is being applied to saved CVs. This runs in the background.', type: 'info');
     }
 
     // Categories
@@ -189,7 +189,7 @@ class Settings extends Component
         $category = Category::findOrFail($id);
         $name = Str::squish(mb_substr($name, 0, 100));
         if ($name === '' || Category::where('name', $name)->whereKeyNot($id)->exists()) {
-            $this->dispatch('toast', text: 'That name is empty or already used.');
+            $this->dispatch('toast', text: 'That name is empty or already used.', type: 'error');
 
             return;
         }
@@ -243,7 +243,7 @@ class Settings extends Component
     public function reanalyseBasic(): void
     {
         ReanalyseBasicCvs::dispatch();
-        $this->dispatch('toast', text: 'CVs that were read in Basic mode are being read again with AI.');
+        $this->dispatch('toast', text: 'CVs that were read in Basic mode are being read again with AI.', type: 'info');
     }
 
     public function saveRetention(): void

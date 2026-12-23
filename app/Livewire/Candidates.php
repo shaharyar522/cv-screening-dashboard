@@ -83,12 +83,12 @@ class Candidates extends Component
     {
         $this->authorize('delete candidates');
         if (strtoupper(trim($word)) !== 'DELETE') {
-            $this->dispatch('toast', text: 'Nothing was deleted. Type DELETE to confirm.');
+            $this->dispatch('toast', text: 'Nothing was deleted. Type DELETE to confirm.', type: 'warning');
 
             return;
         }
         if (ImportBatch::where('status', 'importing')->where('updated_at', '>', now()->subMinutes(10))->exists()) {
-            $this->dispatch('toast', text: 'Files are being unpacked right now. Try again when the import has started reading.');
+            $this->dispatch('toast', text: 'Files are being unpacked right now. Try again when the import has started reading.', type: 'warning');
 
             return;
         }

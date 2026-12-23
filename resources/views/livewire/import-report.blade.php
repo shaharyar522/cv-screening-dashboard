@@ -4,13 +4,13 @@
             <h1>{{ $batch->name }}</h1>
             <p class="hint mt-1">{{ match ($batch->status) { 'importing' => 'Opening the files', 'processing' => 'Reading CVs. You can leave this page; the work continues.', 'finished' => 'Finished', default => 'This import stopped because of an error. Please upload the files again.' } }}</p>
         </div>
-        @can('delete candidates')@if (! $running || $stalled)<button type="button" class="btn btn-danger" wire:click="deleteImport" wire:loading.attr="disabled" wire:confirm="Delete this import, with all its people, notes and CV files? This cannot be undone.">Delete this import</button>@endif @endcan
-        <a class="btn" href="{{ route('upload') }}">Upload more</a>
-        <a class="btn btn-primary" href="{{ route('search') }}">Search CVs</a>
+        @can('delete candidates')@if (! $running || $stalled)<button type="button" class="btn btn-danger" wire:click="deleteImport" wire:loading.attr="disabled" wire:ask="Delete this import, with all its people, notes and CV files? This cannot be undone."><x-icon name="trash" class="size-4" />Delete this import</button>@endif @endcan
+        <a class="btn" href="{{ route('upload') }}"><x-icon name="upload" class="size-4" />Upload more</a>
+        <a class="btn btn-primary" href="{{ route('search') }}"><x-icon name="search" class="size-4" />Search CVs</a>
     </div>
 
     @if ($stalled)
-        <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert">Nothing has moved for 2 minutes. The background worker may be closed. On Windows, run <strong>start.bat</strong> again and keep its windows open.</div>
+        <div class="notice" role="alert">Nothing has moved for 2 minutes. The background worker may be closed. On Windows, run <strong>start.bat</strong> again and keep its windows open.</div>
     @endif
 
     <section class="card" aria-live="polite">
@@ -19,13 +19,13 @@
         <progress class="mt-2 h-3 w-full accent-brand" max="100" value="{{ $percent }}" aria-label="Import progress"></progress>
         <dl class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-5">
             @foreach (['Total' => $batch->total, 'Ready' => $byStatus['ready'] ?? 0, 'Needs review' => $byStatus['needs_review'] ?? 0, 'Failed' => $batch->failed, 'Duplicate' => $batch->duplicates] as $label => $n)
-                <div><dt class="text-sm text-slate-600">{{ $label }}</dt><dd class="text-2xl font-semibold">{{ number_format($n) }}</dd></div>
+                <div><dt class="text-sm text-slate-600">{{ $label }}</dt><dd class="text-2xl font-semibold tracking-tight text-slate-900">{{ number_format($n) }}</dd></div>
             @endforeach
         </dl>
     </section>
 
     @can('shortlist')
-        <section class="card" aria-label="Shortlist from this import">
+        <section class="card border-brand/40!" aria-label="Shortlist from this import">
             @if (! $batch->job)
                 <h2>Who do you need from these CVs?</h2>
                 <p class="hint mt-1">People who match get their own list, with phone numbers and a ZIP to download.@if ($running) You can write this now, while the CVs are being read.@endif</p>
@@ -33,7 +33,7 @@
                     <div class="flex flex-col gap-3 sm:flex-row">
                         <input class="field sm:flex-1" dir="auto" maxlength="1000" wire:model="need" aria-label="Who do you need" placeholder="Accounts and HR experience, minimum 2 years">
                         @if ($jobs->isNotEmpty())<select class="field sm:w-56!" wire:model="jobId" aria-label="Or choose a job"><option value="">or choose a job</option>@foreach ($jobs as $job)<option value="{{ $job->id }}">{{ $job->title }}</option>@endforeach</select>@endif
-                        <button class="btn btn-primary" wire:loading.attr="disabled" wire:target="setNeed">Find matches</button>
+                        <button class="btn btn-primary" ><x-icon name="search" class="size-4" />Find matches</button>
                     </div>
                     @error('need')<p class="error">{{ $message }}</p>@enderror
                 </form>
@@ -45,7 +45,7 @@
                 </div>
                 @if ($matches)
                     <div class="mt-4 flex flex-wrap gap-3">
-                        @if ($matches['full'])<button type="button" class="btn btn-primary" wire:click="shortlistMatches" wire:loading.attr="disabled">Shortlist {{ $matches['full'] === 1 ? 'the full match' : "all {$matches['full']} full matches" }}</button>@endif
+                        @if ($matches['full'])<button type="button" class="btn btn-primary" wire:click="shortlistMatches"><x-icon name="person-plus" class="size-4" />Shortlist {{ $matches['full'] === 1 ? 'the full match' : "all {$matches['full']} full matches" }}</button>@endif
                         <a class="btn" href="{{ route('search', ['job' => $batch->job->id]) }}">See all matches</a>
                         @if ($onList)<a class="btn" href="{{ route('job', $batch->job) }}">Open the list</a>@endif
                     </div>
@@ -66,7 +66,7 @@
                         </div>
                         <x-status :status="$cv->status" />
                         @if ($cv->candidate_id)<a class="btn btn-sm" href="{{ route('candidate', $cv->candidate_id) }}">Open</a>@endif
-                        <button type="button" class="btn btn-sm" wire:click="retry({{ $cv->id }})">Retry</button>
+                        <button type="button" class="btn btn-sm" wire:click="retry({{ $cv->id }})"><x-icon name="refresh" class="size-4" />Retry</button>
                     </li>
                 @endforeach
             </ul>

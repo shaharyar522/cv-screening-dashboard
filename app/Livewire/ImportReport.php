@@ -88,7 +88,7 @@ class ImportReport extends Component
         $this->authorize('delete candidates');
         $batch = ImportBatch::findOrFail($this->batchId);
         if ($this->running($batch) && ! $this->stalled($batch)) {
-            $this->dispatch('toast', text: 'Wait until this import has finished, then delete it.');
+            $this->dispatch('toast', text: 'Wait until this import has finished, then delete it.', type: 'warning');
 
             return null;
         }

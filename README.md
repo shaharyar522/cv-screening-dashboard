@@ -31,6 +31,8 @@ The system never rejects or contacts anyone by itself. People make every decisio
 
 Step-by-step guides with pictures: [English](docs/User%20Guide%20-%20English.html) and [Roman Urdu](docs/User%20Guide%20-%20Roman%20Urdu.html). GitHub shows these files as code, so download them and open them in a browser. They are also linked in the app's menu.
 
+How the system is built and how CVs are protected, with diagrams: [Architecture and security (Roman Urdu)](docs/Architecture%20-%20Roman%20Urdu.html).
+
 ## User roles
 
 | | Admin | HR | Manager | Viewer |
@@ -97,7 +99,9 @@ To turn AI on, sign in as Admin, paste the key on the **Dashboard** and press **
 ## Privacy and security
 
 - CVs are kept in private storage and are served only to signed-in people with permission.
-- Views, downloads, changes and deletions are recorded in an activity log.
+- Sign-ins, failed sign-ins, views, downloads, changes and deletions are recorded in an activity log.
+- After 5 wrong passwords, sign-in is blocked for 5 minutes. A page left alone for 30 minutes signs out (`IDLE_MINUTES` in `.env`).
+- A strict content security policy lets pages run only this app's scripts and talk only to this app.
 - Gender, age, religion, marital status, ethnicity, disability, photo and nationality are never used for matching.
 - Text inside a CV is treated as data, so instructions hidden in a CV are not followed.
 - Old candidates can be deleted automatically after a number of months you choose.

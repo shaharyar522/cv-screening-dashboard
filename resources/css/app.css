@@ -1,3 +1,4 @@
+@import '@fontsource-variable/hanken-grotesk';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -5,57 +6,120 @@
 @source '../../app/Livewire/**/*.php';
 
 @theme {
-    --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-sans: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
     --color-navy: #0f233c;
     --color-navy-light: #1b3556;
     --color-brand: #1d5fc4;
     --color-brand-dark: #174c9e;
-    --color-brand-soft: #e8f0fc;
+    --color-brand-soft: #e6eefb;
+    --color-page: #f3f5f9;
+    --color-ink: #0c1a2e;
+    --shadow-card: 0 1px 2px rgb(15 35 60 / 0.05), 0 4px 12px -6px rgb(15 35 60 / 0.08);
+    --shadow-pop: 0 4px 12px rgb(15 35 60 / 0.10), 0 20px 48px -12px rgb(15 35 60 / 0.28);
 }
 
 @layer base {
     [x-cloak] { display: none !important; }
-    body { @apply bg-slate-100 text-slate-800 antialiased; }
+    body { @apply bg-page text-slate-800 antialiased; }
     :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
     .on-dark :focus-visible { outline-color: #fff; }
-    button:not(:disabled), select, summary { cursor: pointer; }
-    h1 { @apply text-2xl font-semibold text-slate-900; }
+    button:not(:disabled), select, summary, input[type='checkbox'] { cursor: pointer; }
+    h1 { @apply text-[1.75rem]/9 font-semibold tracking-tight text-balance text-slate-900; }
     h2 { @apply text-lg font-semibold text-slate-900; }
+    input[type='checkbox'] { accent-color: var(--color-brand); }
+    ::selection { background: #cfe0fa; }
 }
 
 @layer components {
     progress { @apply appearance-none overflow-hidden rounded-full border-0 bg-slate-200; }
     progress::-webkit-progress-bar { @apply bg-slate-200; }
-    progress::-webkit-progress-value { @apply bg-brand; }
+    progress::-webkit-progress-value { @apply bg-brand transition-[inline-size] duration-500; }
     progress::-moz-progress-bar { @apply bg-brand; }
-    .card { @apply rounded-xl border border-slate-200 bg-white p-5; }
-    .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50; }
-    .btn-primary { @apply border-brand bg-brand text-white hover:bg-brand-dark; }
-    .btn-danger { @apply border-red-300 text-red-700 hover:bg-red-50; }
-    .btn-sm { @apply px-2.5 py-1.5 text-xs; }
-    .field { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500; }
-    .field-label { @apply mb-1 block text-sm font-medium text-slate-700; }
-    .error { @apply mt-1 text-sm text-red-700; }
+    .card { @apply rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6; }
+    .btn { @apply relative inline-flex min-h-10 items-center justify-center gap-2 rounded-[0.625rem] border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-[0_1px_2px_rgb(15_35_60/0.06)] transition-[background-color,border-color,box-shadow,color] hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 active:shadow-none disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-500 disabled:shadow-none; }
+    .btn-primary { @apply border-brand-dark bg-linear-to-b from-[#2f74de] to-brand text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_1px_2px_rgb(15_35_60/0.25)] hover:border-brand-dark hover:from-brand hover:to-brand-dark active:from-brand-dark active:to-brand-dark disabled:border-slate-200 disabled:from-slate-100 disabled:to-slate-100; }
+    .btn-danger { @apply border-red-200 text-red-700 hover:border-red-300 hover:bg-red-50 active:bg-red-100; }
+    .btn-danger-solid { @apply border-red-800 bg-linear-to-b from-red-600 to-red-700 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(15_35_60/0.25)] hover:border-red-800 hover:from-red-700 hover:to-red-800 active:from-red-800 active:to-red-800 disabled:border-slate-200 disabled:from-slate-100 disabled:to-slate-100; }
+    .btn-sm { @apply min-h-9 gap-1.5 px-3 py-1.5 text-[0.8125rem]; }
+    .btn-icon { @apply size-9 min-h-0 border-transparent bg-transparent p-0 text-slate-600 shadow-none hover:border-transparent hover:bg-slate-100 hover:text-slate-900; }
+    /* Livewire marks the pressed button while the server works. */
+    .btn[data-loading], form[data-loading] .btn:not([type='button']) { @apply pointer-events-none; }
+    .btn[data-loading]::before, form[data-loading] .btn:not([type='button'])::before { content: ''; @apply size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent; }
+    .btn[data-loading] > svg, form[data-loading] .btn:not([type='button']) > svg { display: none; }
+    .field { @apply min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors placeholder:text-slate-500 hover:border-slate-400 focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0; }
+    select.field { appearance: none; padding-right: 2.25rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23475569' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.6rem center / 1.15rem; }
+    select.field:disabled { @apply cursor-not-allowed opacity-45; }
+    .field-label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
+    .error { @apply mt-1.5 text-sm text-red-700; }
     .hint { @apply text-sm text-slate-600; }
-    .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium; }
-    .chip-yes { @apply bg-emerald-100 text-emerald-900; }
-    .chip-no { @apply bg-slate-200 text-slate-700; }
+    .chip { @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[0.8125rem] font-medium; }
+    .chip-yes { @apply bg-emerald-100/80 text-emerald-900; }
+    .chip-no { @apply bg-slate-100 text-slate-700; }
     .chip-ask { @apply bg-amber-100 text-amber-900; }
     .chip-brand { @apply bg-brand-soft text-brand-dark; }
     .link { @apply font-medium text-brand underline-offset-2 hover:underline; }
-    .table th { @apply px-3 py-2.5 text-left text-xs font-semibold text-slate-600; }
-    .table td { @apply border-t border-slate-100 px-3 py-3 align-top text-sm; }
-    .tab { @apply border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900; }
-    .tab-on { @apply border-brand text-brand; }
+    .name { @apply font-semibold text-slate-900 underline-offset-2 hover:text-brand hover:underline; }
+    .table th { @apply px-3 py-2.5 text-left text-[0.8125rem] font-medium text-slate-600 first:pl-5 last:pr-5; }
+    .table td { @apply border-t border-slate-100 px-3 py-3.5 align-middle text-sm first:pl-5 last:pr-5; }
+    .table td input[type='checkbox'] { @apply block; }
+    .tabs { @apply flex flex-wrap gap-x-1 border-b border-slate-200 px-3; }
+    .tab { @apply -mb-px inline-flex items-center gap-2 border-b-2 border-transparent px-3 py-3 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900; }
+    .tab-on { @apply border-brand text-slate-900; }
+    .count { @apply rounded-md bg-slate-100 px-1.5 text-[0.8125rem]/5 font-medium text-slate-700 tabular-nums; }
+    .tab-on .count { @apply bg-brand-soft text-brand-dark; }
+    /* Buttons for the ticked people stay in view while a long list scrolls. */
+    .toolbar { @apply flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:sticky sm:top-16 sm:z-10 sm:px-5; }
+    .row { @apply transition-colors hover:bg-slate-50/70 has-[input[type=checkbox]:checked]:bg-brand-soft/60; }
+    .notice { @apply rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950; }
+    .empty { @apply mx-auto max-w-md px-6 py-14 text-center text-slate-600; }
+    .hero { @apply rounded-2xl bg-ink bg-[radial-gradient(120%_160%_at_100%_0%,#1f4a8c_0%,transparent_55%)] p-5 text-white shadow-card sm:p-8; }
+    .hero .field { @apply min-h-12 border-transparent px-4 text-base; }
+    .hero .btn { @apply min-h-12 px-6 text-base; }
+    .hero-chip { @apply min-h-9 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-left text-sm font-medium text-slate-100 transition-colors hover:border-white/40 hover:bg-white/15; }
+    .nav-title { @apply px-3 pt-5 pb-2 text-[0.8125rem] font-medium text-slate-400; }
+    .nav-link { @apply relative flex min-h-11 items-center gap-3 rounded-[0.625rem] px-3 text-sm font-medium whitespace-nowrap text-slate-300 transition-colors hover:bg-white/10 hover:text-white; }
+    .nav-on { @apply bg-brand text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:bg-brand; }
+    .tone { @apply flex shrink-0 items-center justify-center rounded-full; }
+    .tone-success { @apply bg-emerald-100 text-emerald-700; }
+    .tone-info { @apply bg-brand-soft text-brand; }
+    .tone-warning { @apply bg-amber-100 text-amber-800; }
+    .tone-error { @apply bg-red-100 text-red-700; }
+}
+
+.ask { @apply m-auto w-[min(26rem,calc(100vw-2rem))] rounded-3xl border-0 bg-white p-7 text-center text-slate-800 shadow-pop; }
+.ask::backdrop { background: rgb(12 26 46 / 0.55); }
+.ask [data-tone] > svg { display: none; }
+.ask [data-tone='danger'] > [data-i='trash'], .ask [data-tone='question'] > [data-i='help'], .ask [data-tone='error'] > [data-i='alert'], .ask [data-tone='idle'] > [data-i='clock'] { display: block; }
+.ask [data-tone='danger'], .ask [data-tone='error'] { @apply bg-red-100 text-red-700; }
+.ask [data-tone='question'] { @apply bg-brand-soft text-brand; }
+.ask [data-tone='idle'] { @apply bg-amber-100 text-amber-800; }
+@media (prefers-reduced-motion: no-preference) {
+    .ask[open] { animation: pop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    .toast { animation: slide 0.22s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    @keyframes pop { from { opacity: 0; transform: scale(0.94); } }
+    @keyframes slide { from { opacity: 0; transform: translateX(1.5rem); } }
+}
+
+/* The menu folded to icons, on computers only. */
+@media (width >= 64rem) {
+    .rail .side { width: 4.75rem; }
+    .rail .side-pad { padding-left: 4.75rem; }
+    .rail .side-text { display: none; }
+    .rail .nav-link { justify-content: center; }
+    .rail .nav-title { height: 1px; margin: 0.9rem 0.75rem; padding: 0; background: rgb(255 255 255 / 0.12); font-size: 0; }
+    .rail .side-row { flex-direction: column; justify-content: center; padding-inline: 0; }
+    .rail .nav-badge { position: absolute; top: 0.25rem; right: 0.35rem; }
 }
 
 /* On phones a table with class "stack" becomes one block per row, with each label beside its value. */
 @media (width < 40rem) {
     .stack, .stack tbody, .stack tr, .stack td { display: block; }
     .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .stack tr { padding: 0.75rem 1rem; border-top: 1px solid var(--color-slate-200); }
-    .stack td { padding: 0.2rem 0; border: 0; text-align: left; }
+    .stack tr { padding: 0.9rem 1rem; border-top: 1px solid var(--color-slate-200); }
+    .stack td, .stack td:first-child, .stack td:last-child { padding: 0.2rem 0; border: 0; text-align: left; }
     .stack td:empty { display: none; }
     .stack td[data-label] { display: flex; justify-content: space-between; gap: 1rem; text-align: right; }
     .stack td[data-label]::before { content: attr(data-label); flex: none; color: var(--color-slate-600); }
+    /* 16px stops iPhones from zooming in when a field is tapped. */
+    .field { font-size: 1rem; }
 }

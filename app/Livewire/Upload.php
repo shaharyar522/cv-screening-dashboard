@@ -54,7 +54,7 @@ class Upload extends Component
     {
         $batch = $this->draft();
         if ($batch->stagedUploads()->doesntExist()) {
-            $this->dispatch('toast', text: 'Add at least one CV or ZIP first.');
+            $this->dispatch('toast', text: 'Add at least one CV or ZIP first.', type: 'warning');
 
             return null;
         }
